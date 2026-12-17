@@ -27,3 +27,9 @@
            trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed $IMAGE:$TAG
        - name: Push
          run: docker push $IMAGE:$TAG
+
+			- name: Sign
+    		run: |	curl -sSfLo cosign https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64
+      		sudo install cosign /usr/local/bin/
+      		DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE:$TAG)
+      		cosign sign --yes $DIGEST
